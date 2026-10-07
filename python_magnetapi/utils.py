@@ -6,7 +6,7 @@ import json
 import re
 
 
-def get_list(
+def get_objects(
     session,
     api_server: str,
     headers: dict,
@@ -14,15 +14,34 @@ def get_list(
     verbose: bool = False,
     debug: bool = False,
 ) -> dict:
-    """
-    return list of ids for selected tpye
+    """Return all objects of the selected type, keyed by name.
+
+    Parameters
+    ----------
+    session : requests.Session
+        Open HTTP session.
+    api_server : str
+        Base URL of the MagnetDB API server.
+    headers : dict
+        HTTP headers (including ``Authorization``).
+    mtype : str, optional
+        Object type, e.g. ``"material"``, ``"magnet"``.
+    verbose : bool, optional
+        Print progress information.
+    debug : bool, optional
+        Print debug information.
+
+    Returns
+    -------
+    dict
+        Mapping ``name -> object`` where each object is the dict returned
+        by the API list endpoint.
     """
     if verbose:
-        print(f"get_list: api_server={api_server}, mtype={mtype}")
+        print(f"get_objects: api_server={api_server}, mtype={mtype}")
 
     # loop over pages
     objects = dict()
-    ids = dict()
 
     n = 1
     while True:
@@ -70,6 +89,44 @@ def get_list(
         if current_page == last_page:
             break
 
+    return objects
+
+
+def get_list(
+    session,
+    api_server: str,
+    headers: dict,
+    mtype: str = "magnets",
+    verbose: bool = False,
+    debug: bool = False,
+) -> dict:
+    """Return the ids of all objects of the selected type, keyed by name.
+
+    Parameters
+    ----------
+    session : requests.Session
+        Open HTTP session.
+    api_server : str
+        Base URL of the MagnetDB API server.
+    headers : dict
+        HTTP headers (including ``Authorization``).
+    mtype : str, optional
+        Object type, e.g. ``"material"``, ``"magnet"``.
+    verbose : bool, optional
+        Print progress information.
+    debug : bool, optional
+        Print debug information.
+
+    Returns
+    -------
+    dict
+        Mapping ``name -> id``.
+    """
+    if verbose:
+        print(f"get_list: api_server={api_server}, mtype={mtype}")
+
+    objects = get_objects(session, api_server, headers, mtype, verbose, debug)
+    ids = dict()
     for object in objects:
         if debug:
             print(

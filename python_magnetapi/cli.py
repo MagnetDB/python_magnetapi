@@ -57,6 +57,14 @@ def main():
         ],
         default="magnet",
     )
+    parser_list.add_argument(
+        "--properties",
+        help="select object properties to display (use ALL to display all properties)",
+        nargs="+",
+        metavar="Property",
+        type=str,
+        default=[],
+    )
 
     # view subcommand
     parser_view.add_argument(
@@ -263,10 +271,31 @@ def main():
         # print(f"s.verify={s.verify}")
 
         if args.command == "list":
-            ids = utils.get_list(s, web, headers=headers, mtype=otype, debug=args.debug)
-            print(f"{args.mtype.upper()}: found {len([*ids])} items")
-            for obj in ids:
-                print(f"{args.mtype.upper()}: {obj}, id={ids[obj]}")
+            objects = utils.get_objects(
+                s, web, headers=headers, mtype=otype, debug=args.debug
+            )
+
+            # check requested properties against those available for mtype objects
+            available = []
+            for obj in objects.values():
+                available += [key for key in obj if key not in available]
+            properties = args.properties
+            if "ALL" in properties:
+                properties = [key for key in available if key not in ["name", "id"]]
+            unknown = [prop for prop in properties if prop not in available]
+            if unknown:
+                raise RuntimeError(
+                    f"list: unknown properties {unknown} for {args.mtype} objects - available properties are {available}"
+                )
+
+            print(f"{args.mtype.upper()}: found {len([*objects])} items")
+            if properties:
+                print(f"{args.mtype.upper()}: columns: name, id, {', '.join(properties)}")
+            for name, obj in objects.items():
+                line = f"{args.mtype.upper()}: {name}, id={obj['id']}"
+                for prop in properties:
+                    line += f", {prop}={obj.get(prop)}"
+                print(line)
 
         if args.command == "view":
             # add a filter for view
