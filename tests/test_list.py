@@ -1,10 +1,19 @@
-import os
 import json
+import os
+
 import requests
+
+from python_magnetapi.geometry import create as geometry_create
+from python_magnetapi.magnet import create as magnet_create
+from python_magnetapi.material import create as mat_create
+from python_magnetapi.part import create as part_create
+from python_magnetapi.record import create as record_create
+from python_magnetapi.site import create as site_create
+from python_magnetapi.site import status as site_status
 
 # add  @pytest.fixture to declare context
 
-api_server = os.getenv("MAGNETDB_API_SERVER") or "api.magnetdb-dev.local"
+api_server = os.getenv("MAGNETDB_API_SERVER") or "https://api.magnetdb-dev.local"
 api_key = os.getenv("MAGNETDB_API_KEY")
 
 headers = {"Authorization": os.getenv("MAGNETDB_API_KEY")}
@@ -43,7 +52,14 @@ class TestList:
     def list_type(self, mtype: str):
         from python_magnetapi import utils
 
-        return utils.get_list(session, api_server, headers=headers, mtype=mtype, debug=False, verbose=False)
+        return utils.get_list(
+            session,
+            api_server,
+            headers=headers,
+            mtype=mtype,
+            debug=False,
+            verbose=False,
+        )
 
     def test_material(self):
         _ids = self.list_type("material")
@@ -69,14 +85,6 @@ class TestList:
         _ids = self.list_type("simulation")
         assert len(_ids) != 0
 
-
-from python_magnetapi.material import create as mat_create
-from python_magnetapi.site import create as site_create
-from python_magnetapi.site import status as site_status
-from python_magnetapi.magnet import create as magnet_create
-from python_magnetapi.part import create as part_create
-from python_magnetapi.geometry import create as geometry_create
-from python_magnetapi.record import create as record_create
 
 ocreate = {
     "material": {"cmd": mat_create, "file": "ma2202802.dat", "object": "testmat3"},
@@ -111,7 +119,7 @@ class TestCrud:
         print(f"cwd={pwd}")
         filename = f"tests/{ocreate[mtype]['file']}"
         print(f"filename={filename}")
-        with open(filename, "r") as f:
+        with open(filename) as f:
             data = json.loads(f.read())
         print(f"{mtype}: name={data['name']}", flush=True)
 
@@ -127,10 +135,12 @@ class TestCrud:
     def delete(self, mtype: str, name: str):
         from python_magnetapi import utils
 
-        ids = utils.get_list(session, api_server, headers=headers, mtype=mtype, debug=False)
+        ids = utils.get_list(
+            session, api_server, headers=headers, mtype=mtype, debug=False
+        )
         print(f"id={ids[name]}")
 
-        response = utils.del_object(
+        utils.del_object(
             session,
             api_server,
             headers=headers,
@@ -140,7 +150,9 @@ class TestCrud:
             debug=False,
         )
 
-        ids = utils.get_list(session, api_server, headers=headers, mtype=mtype, debug=False)
+        ids = utils.get_list(
+            session, api_server, headers=headers, mtype=mtype, debug=False
+        )
         return name in ids
 
     def up(self, mtype: str):
@@ -170,16 +182,16 @@ class TestCrud:
         return isOK
 
     def test_create_material(self):
-        assert not self.create("material") is None
+        assert self.create("material") is not None
 
     def test_create_part(self):
-        assert not self.create("part") is None
+        assert self.create("part") is not None
 
     def test_create_magnet(self):
-        assert not self.create("magnet") is None
+        assert self.create("magnet") is not None
 
     def test_create_site(self):
-        assert not self.create("site") is None
+        assert self.create("site") is not None
 
     def test_up_site(self):
         assert self.up("site") is True
@@ -190,19 +202,19 @@ class TestCrud:
 
     def test_delete_site(self):
         print(f'delete {ocreate["site"]["object"]}')
-        assert self.delete("site", ocreate["site"]["object"]) == False
+        assert self.delete("site", ocreate["site"]["object"]) is False
 
     def test_delete_magnet(self):
         print(f'delete {ocreate["magnet"]["object"]}')
-        assert self.delete("magnet", ocreate["magnet"]["object"]) == False
+        assert self.delete("magnet", ocreate["magnet"]["object"]) is False
 
     def test_delete_part(self):
         print(f'delete {ocreate["part"]["object"]}')
-        assert self.delete("part", ocreate["part"]["object"]) == False
+        assert self.delete("part", ocreate["part"]["object"]) is False
 
     def test_delete_material(self):
         print(f'delete {ocreate["material"]["object"]}')
-        assert self.delete("material", ocreate["material"]["object"]) == False
+        assert self.delete("material", ocreate["material"]["object"]) is False
 
     # delete record
     # delete site
