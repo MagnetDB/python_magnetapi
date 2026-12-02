@@ -91,3 +91,7 @@ tmp
 *.tar.gz
 M*.json
 H*.json
+*.old
+
+# direnv – contains secrets (API keys), never commit
+.envrc
