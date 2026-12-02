@@ -16,7 +16,7 @@ import pandas as pd
 from rich.progress import track
 from . import utils
 
-from python_magnetsetup.ana import msite_setup
+from python_magnetsetup.ana import assembly_setup
 from python_magnetsetup.config import appenv
 
 # from txt2csv import load_files
@@ -176,7 +176,7 @@ def compute(
                 mrecord_repo=data_dir,
                 optim_repo=data_dir,
             )
-            site_data = msite_setup(env, config_data["results"], debug)
+            site_data = assembly_setup(env, config_data["results"], debug)
             (Tubes, Helices, OHelices, BMagnets, UMagnets, Shims) = site_data
             icurrents = mt.get_currents(Tubes, Helices, BMagnets, UMagnets)
 

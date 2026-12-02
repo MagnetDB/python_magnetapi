@@ -16,7 +16,7 @@ import pandas as pd
 from rich.progress import track
 from . import utils
 
-from python_magnetsetup.ana import msite_setup, magnet_setup
+from python_magnetsetup.ana import assembly_setup, magnet_setup
 from python_magnetsetup.config import appenv
 
 # from txt2csv import load_files
@@ -74,7 +74,7 @@ def compute(
             mrecord_repo=data_dir,
             optim_repo=data_dir,
         )
-        data = msite_setup(env, config_data["results"], debug)
+        data = assembly_setup(env, config_data["results"], debug)
 
     elif mtype == "magnet":
         magnet = utils.get_object(
