@@ -1,6 +1,8 @@
 [submodule "python_magnetsetup"]
 	path = python_magnetsetup
 	url = git@github.com:MagnetDB/python_magnetsetup.git
+	branch = msite_to_assembly
 [submodule "python_magnetcooling"]
 	path = python_magnetcooling
 	url = git@github.com:MagnetDB/python_magnetcooling.git
+	branch = msite_to_assembly
