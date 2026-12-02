@@ -14,10 +14,9 @@ import inspect
 import json
 import logging
 from unittest.mock import MagicMock
-import requests
 
 import pytest
-
+import requests
 
 # ---------------------------------------------------------------------------
 # Package import & version
@@ -75,12 +74,12 @@ class TestExceptions:
         assert issubclass(AuthorizationError, MagnetAPIException)
 
     def test_server_error_is_base(self):
-        from python_magnetapi.exceptions import ServerError, MagnetAPIException
+        from python_magnetapi.exceptions import MagnetAPIException, ServerError
 
         assert issubclass(ServerError, MagnetAPIException)
 
     def test_resource_conflict_error_is_base(self):
-        from python_magnetapi.exceptions import ResourceConflictError, MagnetAPIException
+        from python_magnetapi.exceptions import MagnetAPIException, ResourceConflictError
 
         assert issubclass(ResourceConflictError, MagnetAPIException)
 

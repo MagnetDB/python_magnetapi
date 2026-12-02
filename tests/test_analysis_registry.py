@@ -1,8 +1,8 @@
 """Tests for the analysis subpackage registry (no heavy deps required)."""
 
 import pytest
-from python_magnetapi.analysis import get, names, register, _REGISTRY
 
+from python_magnetapi.analysis import _REGISTRY, get, names, register
 
 BUILTIN_ANALYSES = ["inductances", "flow_params", "hoop_stress", "hoop_stress_parallel"]
 
@@ -49,8 +49,8 @@ def test_builtin_has_compute(name):
 
 
 def test_register_custom():
-    import types
     import sys
+    import types
 
     dummy = types.ModuleType("dummy_mod")
     dummy.run = lambda: "ok"

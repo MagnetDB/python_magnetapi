@@ -21,10 +21,10 @@ Optional flags
     --debug      print raw API responses
 """
 
-import os
-import sys
 import argparse
 import enum
+import os
+import sys
 
 import requests
 import urllib3
@@ -35,7 +35,7 @@ from python_magnetapi import utils
 from python_magnetapi.cli.parser import add_server_arguments
 
 
-class PartType(str, enum.Enum):
+class PartType(enum.StrEnum):
     """Part types as defined in MagnetDB."""
 
     HELIX = "helix"

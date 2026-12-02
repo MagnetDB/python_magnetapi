@@ -5,8 +5,8 @@ create record
 import requests
 
 from . import utils
-from .exceptions import ResourceConflictError, ResourceNotFoundError
 from .attachment import create as attach_create
+from .exceptions import ResourceConflictError, ResourceNotFoundError
 
 
 def create(
@@ -55,12 +55,13 @@ def create(
     )
     if data["site"] not in _ids:
         raise ResourceNotFoundError(
-            f"Site '{data['site']}' not found. Create the site before creating record '{data['name']}'",
+            f"Site '{data['site']}' not found. "
+            f"Create the site before creating record '{data['name']}'",
             object_name=data['site'],
             object_type='site',
             required_by=data['name']
         )
-    
+
     _id = _ids[data["site"]]
     data["site_id"] = _id
     del data["site"]

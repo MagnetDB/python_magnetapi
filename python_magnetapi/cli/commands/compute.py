@@ -1,7 +1,7 @@
 """Compute command handler."""
 
 import argparse
-from typing import Any, Dict
+from typing import Any
 
 from ..base import BaseCommand
 from ..context import CLIContext
@@ -53,6 +53,12 @@ class ComputeCommand(BaseCommand):
             type=int,
             default=20,
         )
+        parser.add_argument(
+            "--csv",
+            help="save the inductance matrix to this CSV file (with --inductances)",
+            type=str,
+            default=None,
+        )
 
     def execute(self, args: argparse.Namespace, context: CLIContext) -> int:
         """Execute compute command.
@@ -81,14 +87,14 @@ class ComputeCommand(BaseCommand):
         """Compute self and mutual inductances.
 
         Args:
-            args: Parsed arguments (requires mtype, name)
+            args: Parsed arguments (requires mtype, name; optional csv)
             context: CLI context
         """
-        self.validate_resource_type(args.mtype, ["magnet", "site", "record"])
+        self.validate_resource_type(args.mtype, ["magnet", "site"])
 
-        obj: Dict[str, Any] = self.get_object_by_name(context, args.mtype, args.name)
+        obj: dict[str, Any] = self.get_object_by_name(context, args.mtype, args.name)
 
-        from ... import inductances
+        from ...analysis import inductances
 
         print("Compute Self/Mutual inductances")
         inductances.compute(
@@ -97,6 +103,8 @@ class ComputeCommand(BaseCommand):
             context.headers,
             oid=obj["id"],
             mtype=args.mtype,
+            debug=context.debug,
+            csvfile=args.csv,
         )
 
     def _compute_flow_params(
@@ -110,9 +118,9 @@ class ComputeCommand(BaseCommand):
         """
         self.validate_resource_type(args.mtype, ["magnet"])
 
-        obj: Dict[str, Any] = self.get_object_by_name(context, args.mtype, args.name)
+        obj: dict[str, Any] = self.get_object_by_name(context, args.mtype, args.name)
 
-        from ... import flow_params
+        from ...analysis import flow_params
 
         flow_params.compute(
             context.session,
@@ -133,14 +141,15 @@ class ComputeCommand(BaseCommand):
         """
         self.validate_resource_type(args.mtype, ["part"])
 
-        obj: Dict[str, Any] = self.get_object_by_name(context, args.mtype, args.name)
+        obj: dict[str, Any] = self.get_object_by_name(context, args.mtype, args.name)
 
-        from ... import hoop_stress
+        from ...analysis import hoop_stress
 
         hoop_stress.compute(
             context.session,
             context.web,
-            headers=context.headers,
+            auth_headers=context.headers,
             mtype=args.mtype,
             oid=obj["id"],
+            debug=context.debug,
         )

@@ -1,8 +1,9 @@
 """Tests for list command."""
 
 import argparse
-import pytest
 from unittest.mock import Mock, patch
+
+import pytest
 
 from python_magnetapi.cli.commands.list import ListCommand
 from python_magnetapi.cli.context import CLIContext

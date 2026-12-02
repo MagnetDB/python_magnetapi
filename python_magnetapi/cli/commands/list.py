@@ -1,11 +1,10 @@
 """List command handler."""
 
 import argparse
-from typing import Dict, Optional
 
-from ..base import BaseCommand, OBJECT_TYPES
-from ..context import CLIContext
 from ... import utils
+from ..base import OBJECT_TYPES, BaseCommand
+from ..context import CLIContext
 
 
 class ListCommand(BaseCommand):
@@ -53,7 +52,7 @@ class ListCommand(BaseCommand):
         Returns:
             Exit code (0 for success)
         """
-        filter_dict: Dict[str, str] = {}
+        filter_dict: dict[str, str] = {}
         if args.filters:
             for filter_str in args.filters:
                 if "=" in filter_str:
@@ -82,7 +81,8 @@ class ListCommand(BaseCommand):
         unknown = [prop for prop in properties if prop not in available]
         if unknown:
             raise RuntimeError(
-                f"list: unknown properties {unknown} for {args.mtype} objects - available properties are {available}"
+                f"list: unknown properties {unknown} for {args.mtype} objects"
+                f" - available properties are {available}"
             )
 
         print(f"{args.mtype.upper()}: found {len(objects)} items")
